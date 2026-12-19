@@ -1,0 +1,33 @@
+# EasyTier Shadow — 部署示例
+#
+#   docker compose -f packaging/docker-compose.yml up -d
+#
+# 需要：
+#   1) 在 environment 里填网络名 / 密钥 / 引导对端
+#   2) 首次启动后从日志或 /data/shadow-initial-password.txt 取初始密码
+#   3) GeoIP 库（可选）放到 ./data/qqwry.dat 与 ./data/GeoLite2-City.mmdb
+
+services:
+  easytier-shadow:
+    build:
+      context: ..
+      dockerfile: packaging/Dockerfile
+    image: easytier-shadow:latest
+    container_name: easytier-shadow
+    restart: unless-stopped
+    # 需要与宿主 / 局域网的 easytier 网络互通；不需要 NET_ADMIN，也不建 TUN
+    network_mode: host
+    cap_drop: [ALL]
+    environment:
+      - SHADOW_NETWORK_NAME=${SHADOW_NETWORK_NAME:-}
+      - SHADOW_NETWORK_SECRET=${SHADOW_NETWORK_SECRET:-}
+      - SHADOW_PEERS=${SHADOW_PEERS:-}
+      - SHADOW_ENHANCED_RPCS=${SHADOW_ENHANCED_RPCS:-}
+      - SHADOW_RPC_PORT=15888
+      - SHADOW_POLL_MS=1000
+      - SHADOW_SLOW_POLL_MS=5000
+      - SHADOW_RETAIN_DAYS=7
+      - SHADOW_RETAIN_SIZE_MB=512
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data:/data

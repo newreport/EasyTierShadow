@@ -1,0 +1,31 @@
+{
+  "listen": "127.0.0.1:8787",
+  "dataDir": "./shadow-data",
+  "webRoot": "./web",
+
+  "coreBin": "easytier-core",
+  "cliBin": "easytier-cli",
+  "rpcPort": 15888,
+  "noListener": true,
+  "manageCore": true,
+
+  "enhancedRpcs": [],
+
+  "pollMs": 1000,
+  "slowPollMs": 5000,
+  "offlineRounds": 3,
+
+  "retainDays": 7,
+  "retainSizeMB": 512,
+
+  "demo": false,
+
+  "networks": [
+    {
+      "name": "my-network",
+      "secret": "my-secret",
+      "instance": "easytier-shadow",
+      "peers": ["tcp://1.2.3.4:11010"]
+    }
+  ]
+}

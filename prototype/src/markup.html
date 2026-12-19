@@ -1,0 +1,594 @@
+<link rel="icon" href="data:,">
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span class="brand-text">EasyTier Shadow</span>
+      </div>
+      <span class="net-label" data-i18n="net.label">网络</span>
+      <select class="select net-sel" id="netSel" data-i18n-aria="net.label" aria-label="网络"></select>
+      <div class="src-status" id="srcStatus">
+        <span class="dot ok"></span>
+        <span data-i18n="status.topo">拓扑：全网</span>
+      </div>
+    </div>
+
+    <div class="tb-title">
+      <div class="tb-title-main" data-i18n="title.main">EasyTier 全网监控大屏</div>
+      <div class="tb-title-sub" data-i18n="title.sub">EASYTIER SHADOW · 网络拓扑监控</div>
+    </div>
+
+    <div class="tb-right">
+      <nav class="nav" id="nav">
+        <button data-view="globe" class="active" data-i18n="nav.globe">地球</button>
+        <button data-view="history" data-i18n="nav.history">历史</button>
+        <button data-view="settings" data-i18n="nav.settings">设置</button>
+        <button data-view="help" data-i18n="nav.help">帮助</button>
+      </nav>
+      <select class="select lang-sel" id="langSel" data-i18n-aria="lang.label" aria-label="语言"></select>
+      <div class="clock num" id="clock">--:--:--</div>
+      <div class="user-menu">
+        <button class="user-btn" id="userBtn" data-i18n-aria="user.menu" aria-label="账号菜单">
+          <span class="avatar">A</span>
+          <span id="userName">admin</span>
+        </button>
+        <div class="dropdown" id="userMenu">
+          <button data-action="logout" data-i18n="user.logout">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="metrics" id="metrics"></section>
+
+  <div class="views" id="views">
+
+    <!-- ============ 地球视图 ============ -->
+    <div class="view active" id="view-globe">
+      <div class="main">
+
+        <aside class="panel left">
+          <i class="ck ck-tl"></i><i class="ck ck-tr"></i><i class="ck ck-bl"></i><i class="ck ck-br"></i>
+          <div class="panel-head">
+            <div class="panel-head-row">
+              <h2 class="panel-title" data-i18n="panel.nodes">节点</h2>
+              <span class="panel-sub">NODES</span>
+            </div>
+            <input class="search" id="search" data-i18n-ph="search.ph" placeholder="搜索主机名 / 虚拟 IP / 城市" autocomplete="off">
+            <div class="filters" id="filters"></div>
+          </div>
+          <div class="node-list" id="nodeList"></div>
+        </aside>
+
+        <div class="globe-col">
+        <section class="globe-wrap" id="globeWrap">
+          <canvas id="gl"></canvas>
+          <canvas id="overlay"></canvas>
+          <i class="ck ck-tl"></i><i class="ck ck-tr"></i><i class="ck ck-bl"></i><i class="ck ck-br"></i>
+          <div class="globe-hud" id="hud"></div>
+          <div class="globe-hint" id="globeHint" data-i18n="hint.globe">拖动旋转 · 滚轮缩放 · 点击节点聚焦 · 双击定位</div>
+          <div class="tooltip" id="tooltip"></div>
+          <div class="unlocated-tray" id="tray" hidden>
+            <div class="tray-title" data-i18n="tray.title">待定位节点</div>
+            <div class="tray-items" id="trayItems"></div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <div class="scope-bar" id="scopeBar"></div>
+        <div class="beat-strip" id="beatStrip">
+          <div class="beat-head">
+            <span class="beat-title" data-i18n="beat.title">心跳</span>
+            <span class="beat-sub" id="beatSub"></span>
+            <span class="beat-hint" data-i18n="beat.hint">每对节点一条，与地球上的传输线一一对应</span>
+            <button class="beat-fold" id="beatFold"></button>
+          </div>
+          <canvas id="beatCv"></canvas>
+        </div>
+        </div>
+
+        <aside class="panel right">
+          <i class="ck ck-tl"></i><i class="ck ck-tr"></i><i class="ck ck-bl"></i><i class="ck ck-br"></i>
+          <div class="panel-head">
+            <div class="panel-head-row">
+              <h2 class="panel-title" id="detailTitle">全网概览</h2>
+              <span class="panel-sub">DETAIL</span>
+            </div>
+          </div>
+          <div class="detail" id="detail"></div>
+        </aside>
+
+      </div>
+    </div>
+
+    <!-- ============ 历史视图 ============ -->
+    <div class="view" id="view-history">
+      <div class="view-scroll">
+        <div class="card">
+          <h3 class="card-title" data-i18n="h.range">时间范围</h3>
+          <div class="filters" id="rangeFilters"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title" data-i18n="h.traffic">全网流量趋势</h3>
+            <canvas class="chart" id="chartTraffic"></canvas>
+          </div>
+          <div class="card">
+            <h3 class="card-title" data-i18n="h.latency">平均延迟趋势</h3>
+            <canvas class="chart" id="chartLatency"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title" data-i18n="h.linkdist">连接类型分布</h3>
+            <div id="linkTypeDist"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" data-i18n="h.uptime">节点在线时长</h3>
+            <div class="table-wrap">
+              <table class="data" id="uptimeTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th.node">节点</th>
+                    <th class="right" data-i18n="th.uptime">在线时长</th>
+                    <th class="right" data-i18n="th.avail">可用率</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="h.events">事件记录</h3>
+          <div class="table-wrap">
+            <table class="data" id="eventTable">
+              <thead>
+                <tr>
+                  <th data-i18n="th.time">时间</th>
+                  <th data-i18n="th.type">类型</th>
+                  <th data-i18n="th.target">对象</th>
+                  <th data-i18n="th.msg">说明</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="eventCount">共 0 条</span>
+            <button class="btn" id="eventPrev" data-i18n="h.prev">上一页</button>
+            <button class="btn" id="eventNext" data-i18n="h.next">下一页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 设置视图 ============ -->
+    <div class="view" id="view-settings">
+      <div class="view-scroll">
+        <div class="set-layout">
+        <nav class="set-nav" id="setNav">
+          <button class="set-nav-item active" data-sec="secPorts" data-i18n="s.ports">服务端口</button>
+          <button class="set-nav-item" data-sec="secEnh" data-i18n="s.nav.enh">增强模式（RPC）</button>
+          <button class="set-nav-item" data-sec="secRetain" data-i18n="s.retention">数据保留</button>
+          <button class="set-nav-item" data-sec="secCollect" data-i18n="s.collect">采集与展示</button>
+          <button class="set-nav-item" data-sec="secAccount" data-i18n="s.account">账号</button>
+        </nav>
+        <div class="set-body">
+
+        <div class="card" id="secPorts">
+          <h3 class="card-title" data-i18n="s.ports">服务端口</h3>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.webport">Web 服务端口</div>
+              <div class="form-hint" data-i18n="s.webport.hint">大屏界面与 API 的访问端口，修改后需重启生效</div>
+            </div>
+            <div><input class="input num" id="setWebPort" type="number" min="1" max="65535" value="8787"></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.rpcport">RPC 门户端口</div>
+              <div class="form-hint" data-i18n="s.rpcport.hint">其他节点开放 RPC 后，监控端经虚拟网络轮询此端口</div>
+            </div>
+            <div><input class="input num" id="setRpcPort" type="number" min="1" max="65535" value="15888"></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.lang">界面语言</div>
+              <div class="form-hint" data-i18n="lang.label">语言</div>
+            </div>
+            <div><select class="select" id="setLang"></select></div>
+          </div>
+        </div>
+
+        <div class="card" id="secEnh">
+          <h3 class="card-title" data-i18n="help.enh.title">让节点开放 RPC（增强模式 · 可选）</h3>
+          <p class="help-p" data-i18n="help.enh.why">不加任何参数，Shadow 也能看到全网拓扑、每条直连的延迟、每个节点的 NAT 类型。但 EasyTier 不会在节点之间同步流量统计，所以默认只有 Shadow 自己那几条边有真实流量。节点开放 RPC 后，Shadow 就能读到它所有边的流量、丢包、隧道协议，以及它自己的公网 IP（用于自动地理定位）。</p>
+          <div class="help-note" data-i18n="help.enh.where">这两个参数都加在客户机（easytier-core）上，Shadow 这台监控主机不用加任何参数。</div>
+
+          <div class="help-os">
+            <span class="help-os-label" data-i18n="help.enh.os.label">客户机是怎么启动的？</span>
+            <div class="help-tabs" id="enhTabs">
+              <button class="chip active" data-os="linux" data-i18n="help.enh.os.linux">Linux / 命令行</button>
+              <button class="chip" data-os="wingui" data-i18n="help.enh.os.wingui">Windows GUI</button>
+              <button class="chip" data-os="wincmd" data-i18n="help.enh.os.wincmd">Windows 命令行</button>
+            </div>
+          </div>
+          <div class="help-note" data-i18n="help.enh.why2">下面两个参数是同一个设置的两种给法，二选一即可，不要两个都写：能改启动命令就直接加参数；没有命令行入口（Windows GUI）才用环境变量。</div>
+
+          <div class="help-step">
+            <div class="help-step-n">1</div>
+            <div class="help-step-b">
+              <div class="help-step-t" data-i18n="help.enh.s1">客户机第 1 步：打开 RPC 门户并监听</div>
+              <pre class="help-code" id="enhCode1"></pre>
+              <div class="help-note" id="enhNote1"></div>
+            </div>
+          </div>
+
+          <div class="help-step">
+            <div class="help-step-n">2</div>
+            <div class="help-step-b">
+              <div class="help-step-t" data-i18n="help.enh.s2">客户机第 2 步：把 Shadow 的 IP 加进它自己的白名单</div>
+              <pre class="help-code" id="enhCode2"></pre>
+              <div class="help-note" id="enhNote2"></div>
+              <div class="help-warn" data-i18n="help.enh.s2.warn">实测：不加白名单时，外部访问 RPC 门户会一直超时；加上白名单后立即可读。白名单填的是 Shadow 这台机器的出口 IP，不是客户机自己的 IP。</div>
+              <div class="help-kv">
+                <span data-i18n="help.enh.selfip">Shadow 当前公网 IP</span>
+                <span class="num" id="helpSelfIps">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-step">
+            <div class="help-step-n">3</div>
+            <div class="help-step-b">
+              <div class="help-step-t" data-i18n="help.enh.s3">Shadow 这边：到下面的「登记增强节点」里填客户机地址</div>
+              <div class="help-note" data-i18n="help.enh.s3.note">界面上登记后立即生效，不用重启 Shadow，也不用改配置文件或环境变量。</div>
+            </div>
+          </div>
+
+          <div class="help-warn" data-i18n="help.enh.security">安全提醒：RPC 门户能读到该节点的全部连接信息，不要裸露在公网。务必配白名单，只放行 Shadow 的 IP。</div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="help.reg.title">登记增强节点（Shadow 侧 · 界面操作）</h3>
+          <p class="help-p" data-i18n="help.reg.body">客户机做完上面两步后，把它的「真实可达 IP : RPC 端口」填在这里。保存后立即生效，不用重启 Shadow，也不用改配置文件或环境变量。</p>
+
+          <div class="reg-add">
+            <input class="input num" id="enhAddr" data-i18n-ph="help.reg.ph" placeholder="例如 203.0.113.10:15888" autocomplete="off" spellcheck="false">
+            <button class="btn primary" id="enhAdd" data-i18n="help.reg.add">添加</button>
+          </div>
+          <div class="form-error" id="enhErr"></div>
+          <div class="reg-list" id="enhList"></div>
+
+          <div class="help-kv">
+            <span data-i18n="help.reg.from">当前来源</span>
+            <span class="num" id="enhSource">—</span>
+            <button class="btn text" id="enhReset" data-i18n="help.reg.reset">恢复为启动配置</button>
+          </div>
+          <div class="help-note" data-i18n="help.reg.env">不想用界面？也可以在启动 Shadow 时用环境变量 SHADOW_ENHANCED_RPCS 给出初始列表（逗号分隔）。一旦在界面上保存过，就以界面为准；点「恢复为启动配置」可以回到环境变量。</div>
+          <div class="help-note" data-i18n="help.enh.notun">注意：Shadow 不建虚拟网卡、没有虚拟 IP，所以这里填的地址必须是真实网络里能直达的（公网 IP 或同一局域网 IP），不能填 10.126.126.x 这类虚拟地址。</div>
+        </div>
+
+        <div class="card" id="secRetain">
+          <h3 class="card-title" data-i18n="s.retention">数据保留</h3>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.days">保存天数</div>
+              <div class="form-hint" data-i18n="s.days.hint">超过天数的记录按时间删除，0 表示不限制</div>
+            </div>
+            <div><input class="input num" id="setDays" type="number" min="0" max="3650" value="7"></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.size">数据容量上限（MB）</div>
+              <div class="form-hint" data-i18n="s.size.hint">与天数上限同时生效，取较小者；0 表示不限制</div>
+            </div>
+            <div><input class="input num" id="setSize" type="number" min="0" max="102400" value="512"></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.usage">当前占用</div>
+              <div class="form-hint"><span data-i18n="s.lastclean.static">上次清理时间：—</span></div>
+            </div>
+            <div class="num" id="dbSize">38.2 MB</div>
+          </div>
+        </div>
+
+        <div class="card" id="secCollect">
+          <h3 class="card-title" data-i18n="s.collect">采集与展示</h3>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.poll">采集周期</div>
+              <div class="form-hint" data-i18n="s.poll.hint">越小越实时，CPU 占用越高</div>
+            </div>
+            <div>
+              <select class="select" id="setPoll">
+                <option value="500" data-i18n="s.poll.500">0.5 秒</option>
+                <option value="1000" selected data-i18n="s.poll.1000">1 秒</option>
+                <option value="2000" data-i18n="s.poll.2000">2 秒</option>
+                <option value="5000" data-i18n="s.poll.5000">5 秒</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.split">双向分线</div>
+              <div class="form-hint" data-i18n="s.split.hint">把去程与回程拆成两条弧，流量方向更直观</div>
+            </div>
+            <div><label><input type="checkbox" id="setSplit"> <span data-i18n="s.enable">启用</span></label></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.rotate">空闲自动旋转</div>
+              <div class="form-hint" data-i18n="s.rotate.hint">监控场景默认关闭</div>
+            </div>
+            <div><label><input type="checkbox" id="setRotate"> <span data-i18n="s.enable">启用</span></label></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.heartmode">心跳表现</div>
+              <div class="form-hint" data-i18n="s.heartmode.hint">三种都是单线：A 线本体位移 / B 逐像素着色器 / C 亮度线宽脉冲</div>
+            </div>
+            <div>
+              <select class="select" id="setHeartMode">
+                <option value="A" data-i18n="s.heartmode.a">A · 线本体位移（心电图）</option>
+                <option value="B" selected data-i18n="s.heartmode.b">B · 逐像素着色器带</option>
+                <option value="C" data-i18n="s.heartmode.c">C · 亮度 / 线宽脉冲</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.pmode">收发粒子配色</div>
+              <div class="form-hint" data-i18n="s.pmode.hint">单条线上的去程 / 回程粒子如何区分</div>
+            </div>
+            <div>
+              <select class="select" id="setParticleMode">
+                <option value="solid-same" data-i18n="s.pmode.solid-same">实心 · 同色</option>
+                <option value="solid-diff" data-i18n="s.pmode.solid-diff">实心 · 异色</option>
+                <option value="ring-same" data-i18n="s.pmode.ring-same">实心 + 空心 · 同色</option>
+                <option value="ring-diff" data-i18n="s.pmode.ring-diff">实心 + 空心 · 异色</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.texsize">地球清晰度</div>
+              <div class="form-hint" data-i18n="s.texsize.hint">陆地贴图分辨率；国界与省界为矢量线条，不受此设置影响</div>
+            </div>
+            <div>
+              <select class="select" id="setTexSize">
+                <option value="2048" data-i18n="s.texsize.2048">2048 × 1024（省内存）</option>
+                <option value="4096" data-i18n="s.texsize.4096">4096 × 2048（默认）</option>
+                <option value="8192" data-i18n="s.texsize.8192">8192 × 4096（高性能设备）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.tide">潮汐波大小</div>
+              <div class="form-hint" data-i18n="s.tide.hint">节点重要性扩散波的面积倍率；节点少时还会自动收敛</div>
+            </div>
+            <div class="range-wrap">
+              <input class="range" id="setTide" type="range" min="0.2" max="2" step="0.05" value="1">
+              <span class="num range-val" id="setTideVal">×1.00</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.beat">心跳周期</div>
+              <div class="form-hint" data-i18n="s.beat.hint">每条连线的固定慢速律动周期（秒）</div>
+            </div>
+            <div><input class="input num" id="setBeat" type="number" min="1" max="10" step="0.1" value="2.4"></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.rhythm">传输律动</div>
+              <div class="form-hint" data-i18n="s.rhythm.hint">线上数据怎么动；全连接或缩小到全球视角时建议用流动虚线</div>
+            </div>
+            <div>
+              <select class="select" id="setRhythm">
+                <option value="comet" data-i18n="rhythm.comet">彗星拖尾</option>
+                <option value="runner" data-i18n="rhythm.runner">流光段</option>
+                <option value="train" data-i18n="rhythm.train">数据包队列</option>
+                <option value="ants" data-i18n="rhythm.ants">流动虚线</option>
+                <option value="off" data-i18n="rhythm.off">关闭</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.beatstrip">地球下方心跳带</div>
+              <div class="form-hint" data-i18n="s.beatstrip.hint">每对节点一条很淡的折线波动，与传输线一一对应；传输线上只有数据点</div>
+            </div>
+            <div><label><input type="checkbox" id="setBeatStrip" checked> <span data-i18n="s.enable">启用</span></label></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.ripple">到达涟漪</div>
+              <div class="form-hint" data-i18n="s.ripple.hint">数据块抵达对端时在节点上打出一圈小涟漪</div>
+            </div>
+            <div><label><input type="checkbox" id="setRipple" checked> <span data-i18n="s.enable">启用</span></label></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.slowmo">传输慢放倍率</div>
+              <div class="form-hint" data-i18n="s.slowmo.hint">1 秒动画对应多少毫秒真实时延；各条线的相对快慢始终按真实比例</div>
+            </div>
+            <div><input class="input num" id="setSlowmo" type="number" min="1" max="60" step="1" value="10"></div>
+          </div>
+        </div>
+
+        <div class="card" id="secAccount">
+          <h3 class="card-title" data-i18n="s.account">账号</h3>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.acctname">当前账号</div>
+              <div class="form-hint" data-i18n="s.acct.hint">密码使用 Argon2id 哈希存储</div>
+            </div>
+            <div id="acctName">admin</div>
+          </div>
+          <div class="form-row">
+            <div>
+              <div class="form-label" data-i18n="s.changepwd">修改密码</div>
+              <div class="form-hint" data-i18n="s.changepwd.hint">至少 8 位</div>
+            </div>
+            <div>
+              <input class="input" id="pwd1" type="password" data-i18n-ph="s.newpwd" placeholder="新密码" autocomplete="new-password">
+              <div style="height:8px"></div>
+              <input class="input" id="pwd2" type="password" data-i18n-ph="s.confirmpwd" placeholder="确认新密码" autocomplete="new-password">
+            </div>
+          </div>
+        </div>
+
+        <div class="set-actions">
+          <button class="btn" id="setReset" data-i18n="s.reset">恢复默认</button>
+          <button class="btn primary" id="setSave" data-i18n="s.save">保存设置</button>
+        </div>
+        </div><!-- /.set-body -->
+        </div><!-- /.set-layout -->
+      </div>
+    </div>
+
+    <!-- ============ 帮助视图 ============ -->
+    <div class="view" id="view-help">
+      <div class="view-scroll">
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="help.intro.title">Shadow 怎么工作</h3>
+          <p class="help-p" data-i18n="help.intro.body">Shadow 以一个普通节点的身份加入你已有的 EasyTier 网络，只读取全网拓扑与节点信息，不接管任何流量。其他节点不需要安装任何东西、不需要改任何配置。</p>
+          <ul class="help-list">
+            <li data-i18n="help.intro.i1">不建虚拟网卡（--no-tun），本机不会多出 TUN 设备</li>
+            <li data-i18n="help.intro.i2">不监听端口（--no-listener），其他节点无法主动连进来</li>
+            <li data-i18n="help.intro.i3">不做子网代理 / 端口转发 / 出口节点 / VPN Portal</li>
+            <li data-i18n="help.intro.i4">默认不替其他节点转发流量（中继策略见下方）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="help.enh.title">让节点开放 RPC（增强模式 · 可选）</h3>
+          <p class="help-p" data-i18n="help.enh.moved">想让 Shadow 看到每条边的真实流量、丢包与隧道协议，需要客户机开放 RPC 门户并把 Shadow 的 IP 加进它自己的白名单。客户机参数、Shadow 侧登记都在「设置」里。</p>
+          <div class="help-actions">
+            <button class="btn primary" id="helpGoSettings" data-i18n="help.enh.moved.btn">前往设置 → 增强模式（RPC）</button>
+          </div>
+          <div class="help-warn" data-i18n="help.enh.security">安全提醒：RPC 门户能读到该节点的全部连接信息，不要裸露在公网。务必配白名单，只放行 Shadow 的 IP。</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" data-i18n="help.geo.title">手工经纬度</h3>
+          <p class="help-p" data-i18n="help.geo.body">拿不到公网 IP 的内网节点（例如纯内网机器、运营商 CGNAT 后面的节点）无法自动定位，会进入地球左下角的「待定位节点」托盘。两种方式手工标注：</p>
+          <ul class="help-list">
+            <li data-i18n="help.geo.i1">点托盘里的节点名，直接弹出位置窗口</li>
+            <li data-i18n="help.geo.i2">或选中节点 → 右侧详情面板 →「自定义位置」</li>
+          </ul>
+          <p class="help-p" data-i18n="help.geo.body2">填城市名和 WGS-84 经纬度（纬度 −90~90，经度 −180~180），保存后立即生效并写入数据库，重启不丢。手工位置优先于 IP 库定位；点「清除自定义」可恢复自动定位。</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="help.relay.title">中继限制</h3>
+          <p class="help-p" data-i18n="help.relay.body">Shadow 默认不替其他节点转发任何流量，避免监控节点悄悄占用带宽。三档策略通过环境变量 SHADOW_RELAY_POLICY 切换，改完重启生效：</p>
+          <table class="data help-table">
+            <thead>
+              <tr>
+                <th data-i18n="help.relay.th1">取值</th>
+                <th data-i18n="help.relay.th2">行为</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">off</td><td data-i18n="help.relay.off">默认。转发白名单为空 → EasyTier 直接禁用转发；同时关闭 KCP / QUIC 转发与跨网络 RPC 转发</td></tr>
+              <tr><td class="num">local</td><td data-i18n="help.relay.local">允许转发本网络流量，仍关闭 KCP / QUIC 转发</td></tr>
+              <tr><td class="num">full</td><td data-i18n="help.relay.full">完全交给 EasyTier 默认行为，会替全网转发（占带宽，不建议）</td></tr>
+            </tbody>
+          </table>
+          <div class="help-kv">
+            <span data-i18n="help.relay.current">当前策略</span>
+            <span class="num" id="helpRelay">—</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="help.faq.title">常见问题</h3>
+          <div class="help-q" data-i18n="help.faq.q1">为什么有的节点没有流量数据？</div>
+          <p class="help-p" data-i18n="help.faq.a1">EasyTier 不在节点间同步流量统计。默认只有 Shadow 自己的边有流量；其他边要等节点开放 RPC（增强模式）后才有。</p>
+          <div class="help-q" data-i18n="help.faq.q2">为什么有的节点定位不出来？</div>
+          <p class="help-p" data-i18n="help.faq.a2">EasyTier 的路由同步只带 NAT 类型，不带公网 IP。与 Shadow 直连的节点能从连接信息里拿到真实地址；不直连的节点只能靠它自己上报（需要开放 RPC），否则就手工标注。</p>
+          <div class="help-q" data-i18n="help.faq.q3">节点重启后 ID 变了，是不是新节点？</div>
+          <p class="help-p" data-i18n="help.faq.a3">EasyTier 的 peer_id 每次重启都会变。Shadow 用实例 ID 和主机名做指纹关联，能识别出「同一个节点重启了」，不会当成新节点。</p>
+          <div class="help-q" data-i18n="help.faq.q4">离线是怎么判定的？</div>
+          <p class="help-p" data-i18n="help.faq.a4">EasyTier 没有「离线」状态。Shadow 连续若干轮（默认 3 轮，约 15 秒）在全网清单里看不到某个节点，就判定为离线；离线节点不画线、不出粒子。</p>
+          <div class="help-q" data-i18n="help.faq.q5">白名单那两个写法要都写吗？</div>
+          <p class="help-p" data-i18n="help.faq.a5">不用，二选一。--rpc-portal-whitelist 是命令行参数，ET_RPC_PORTAL_WHITELIST 是同一个设置的环境变量写法，只有在没有命令行入口（Windows GUI）时才需要它。两个都写不会报错，但没有必要。</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="statusbar">
+    <span id="stSource">数据源：peer-center</span>
+    <span id="stEnhanced">增强模式：2 / 10 节点</span>
+    <span id="stPoll">采集周期：1 秒</span>
+    <span class="spacer"></span>
+    <span id="stStore">存储：38.2 MB / 512 MB</span>
+    <span id="stUpdate">上次更新：刚刚</span>
+  </footer>
+
+</div>
+
+<!-- 自定义位置弹窗 -->
+<div class="mask" id="locMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="locTitle">
+    <div class="modal-head">
+      <h3 class="modal-title" id="locTitle" data-i18n="modal.title">自定义位置</h3>
+      <button class="modal-close" id="locClose" data-i18n-aria="modal.close" aria-label="关闭">✕</button>
+    </div>
+    <div class="field">
+      <label for="locNode" data-i18n="modal.node">节点</label>
+      <input class="input" id="locNode" readonly>
+    </div>
+    <div class="field">
+      <label for="locCity" data-i18n="modal.city">城市</label>
+      <input class="input" id="locCity" data-i18n-ph="modal.cityph" placeholder="例如：杭州">
+    </div>
+    <div class="field">
+      <label for="locLat" data-i18n="modal.lat">纬度（WGS-84）</label>
+      <input class="input num" id="locLat" placeholder="-90 ~ 90">
+      <div class="form-error" id="locLatErr"></div>
+    </div>
+    <div class="field">
+      <label for="locLon" data-i18n="modal.lon">经度（WGS-84）</label>
+      <input class="input num" id="locLon" placeholder="-180 ~ 180">
+      <div class="form-error" id="locLonErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn text" id="locClear" data-i18n="modal.clear">清除自定义</button>
+      <button class="btn" id="locCancel" data-i18n="modal.cancel">取消</button>
+      <button class="btn primary" id="locSave" data-i18n="modal.save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登录 -->
+<div class="login-mask" id="loginMask">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark"></span>
+      <span>EasyTier Shadow</span>
+    </div>
+    <div class="field">
+      <label for="loginUser" data-i18n="l.account">账号</label>
+      <input class="input" id="loginUser" value="admin" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="loginPass" data-i18n="l.password">密码</label>
+      <input class="input" id="loginPass" type="password" data-i18n-ph="l.pwdph" placeholder="请输入密码" autocomplete="current-password">
+    </div>
+    <div class="login-error" id="loginErr"></div>
+    <button class="btn primary" id="loginBtn" style="width:100%" data-i18n="l.login">登录</button>
+  </div>
+</div>

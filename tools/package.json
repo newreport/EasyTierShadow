@@ -1,0 +1,15 @@
+{
+  "name": "tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EasyTier Shadow 的截图与端到端回归脚本（playwright-core）",
+  "scripts": {
+    "copycheck": "node copycheck.js",
+    "focuscheck": "node focuscheck.js",
+    "enhcheck": "node enhcheck.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
